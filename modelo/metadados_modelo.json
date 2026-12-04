@@ -1,0 +1,24 @@
+{
+  "contribuicao": "<nome-da-pasta>",
+  "descricao": "<preencha>",
+  "motor_de_propagacao": "<preencha>",
+  "linguagem": "<preencha>",
+  "maquina": {
+    "processador": "<preencha>",
+    "sistema": "<preencha>",
+    "observacao": ""
+  },
+  "medida_de_tempo": "<preencha>",
+  "repeticoes": "<preencha>",
+  "limites": {
+    "nos": null,
+    "tempo_s": null,
+    "excecao": ""
+  },
+  "linha_de_base": "escolha_simples",
+  "metodos": {
+    "escolha_simples": "decide a primeira casa desconhecida, em ordem linha a linha",
+    "<seu_metodo>": "<descrição ou expressão>"
+  },
+  "data": "<AAAA-MM-DD>"
+}
