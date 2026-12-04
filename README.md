@@ -100,7 +100,6 @@ Colunas que não se aplicam ficam vazias.
 
 **À mão:**
 
-
 1. Rode o seu método e também a `escolha_simples` (decidir sempre a primeira casa desconhecida, em ordem linha a linha), na mesma máquina e no mesmo motor. O mínimo são os 693 tabuleiros com `resolve_so_com_propagacao = False`; o ideal são os 833.
 2. Crie a pasta `resultados/<seu-nome>/` e grave um arquivo `<metodo>.csv` por método, com as colunas acima, o seu nome em `autor` e o seu motor em `motor_deterministico`. A forma mais fácil é copiar um dos arquivos de `resultados/filipe-andersonn/` e trocar os valores.
 3. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a sua pasta e o `comparacao/resumo.md` atualizado.
