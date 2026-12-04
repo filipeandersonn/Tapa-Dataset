@@ -1,0 +1,17 @@
+{
+  "contribuicao": "tapaevolve-ac3",
+  "descricao": "Busca em profundidade com propagação determinística (AC-3 nas pistas, regra 2×2 e conectividade por Tarjan); heurísticas geradas por LLM no estilo FunSearch.",
+  "motor_de_propagacao": "determinístico AC-3 (pistas) + regra 2×2 + conectividade por Tarjan",
+  "linguagem": "Python 3.11",
+  "maquina": "notebook Intel i7-12700H, Windows 11, processo fixado nos núcleos de desempenho",
+  "medida_de_tempo": "tempo decorrido, processo novo por resolução, mediana das repetições (3 nos 414 de teste e nos 107 pequenos, 1 nos demais)",
+  "limites": "até resolver ou até 1 milhão de nós; tapa-bakpao-puz-44x44 com heavy e híbrido parados em 600 s",
+  "linha_de_base": "escolha_simples",
+  "metodos": {
+    "escolha_simples": "decide a primeira casa desconhecida, em ordem linha a linha",
+    "llm_light": "6 * clue_pressure / (1 + clue_pressure) - two_by_two_pressure + 5 * component_bridge",
+    "llm_heavy": "função da LLM com sondagem (testa preto e branco em cada casa); expressão no README",
+    "hibrido": "escolha simples por até 2 s; se não resolver, a llm_heavy recomeça do zero"
+  },
+  "data": "2026-11-29"
+}
