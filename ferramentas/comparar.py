@@ -1,10 +1,10 @@
-"""Confere as contribuições em resultados/ e gera a comparação em comparacao/.
+"""Confere a tabela de resultados (resultados/resultados.csv) e gera a comparação em comparacao/resumo.md.
 
 Uso (na raiz do repositório, só biblioteca padrão do Python 3.8+):
     python ferramentas/comparar.py
 
-Para cada contribuição (pasta em resultados/, exceto as que começam com "_") lê resultados.csv e metadados.json,
-confere o formato e, quando há a coluna `solucao`, confere cada solução com o gabarito (dados/solucoes.json).
+Uma contribuição é cada combinação de autor, motor_deterministico e maquina na tabela. O script confere o formato
+e, quando há a coluna `solucao`, confere cada solução com o gabarito (dados/solucoes.json).
 
 Considera só os tabuleiros que exigem escolha de casas (resolve_so_com_propagacao = False em dados/tabuleiros.csv).
 Para cada método calcula:
@@ -16,7 +16,7 @@ Para cada método calcula:
   simples ÷ método), custo por nó relativo (mediana de (tempo/nós do método) ÷ (tempo/nós da simples)) e vitórias,
   empates e derrotas por tempo (empate: até 5% ou 10 ms).
 
-Grava comparacao/resumo.md e comparacao/por_tabuleiro.csv.
+Grava comparacao/resumo.md.
 """
 import csv
 import json
@@ -28,7 +28,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 BASE = "escolha_simples"
 FAIXAS = ["1-30", "31-100", "101-200", "201+"]
-OBRIGATORIAS = ["id", "metodo", "resolveu", "tempo_s"]
+OBRIGATORIAS = ["id", "metodo", "autor", "motor_deterministico", "resolveu", "tempo_s"]
 DETALHE = ["tempo_s", "nos", "backtracks", "decisoes", "tempo_por_no_ms"]
 MARGEM, FOLGA = 1.05, 0.010
 
@@ -75,21 +75,24 @@ def main():
     tabs = {a["id"]: a for a in ler_csv(RAIZ / "dados" / "tabuleiros.csv")}
     gabarito = json.loads((RAIZ / "dados" / "solucoes.json").read_text(encoding="utf-8"))
     exige = [i for i, a in tabs.items() if not booleano(a["resolve_so_com_propagacao"])]
-    problemas, resumo, colunas = [], [], {}
+    problemas, resumo, colunas, motores = [], [], {}, {}
 
-    for pasta in sorted(p for p in (RAIZ / "resultados").iterdir() if p.is_dir() and not p.name.startswith("_")):
-        nome = pasta.name
-        arq = pasta / "resultados.csv"
-        if not arq.exists():
-            problemas.append(f"{nome}: falta resultados.csv")
-            continue
-        if not (pasta / "metadados.json").exists():
-            problemas.append(f"{nome}: falta metadados.json")
-        regs = [r for r in ler_csv(arq) if (r.get("metodo") or "").strip()]
-        faltam = [c for c in OBRIGATORIAS if regs and c not in regs[0]]
-        if faltam:
-            problemas.append(f"{nome}: faltam as colunas {faltam}")
-            continue
+    todas = ler_csv(RAIZ / "resultados" / "resultados.csv")
+    faltam = [c for c in OBRIGATORIAS if todas and c not in todas[0]]
+    if faltam:
+        print(f"faltam as colunas {faltam} em resultados/resultados.csv")
+        return 1
+    grupos = {}
+    for r in todas:
+        if (r.get("metodo") or "").strip():
+            chave = (r["autor"].strip(), r["motor_deterministico"].strip(), (r.get("maquina") or "").strip())
+            grupos.setdefault(chave, []).append(r)
+    rotulos = {}
+    for chave in sorted(grupos):
+        autor = chave[0]
+        rotulos[chave] = autor if sum(1 for k in grupos if k[0] == autor) == 1 else f"{autor} ({len(rotulos) + 1})"
+    for chave, regs in sorted(grupos.items()):
+        nome = rotulos[chave]
         dados = {}
         for r in regs:
             if r["id"] not in tabs:
@@ -106,6 +109,7 @@ def main():
             if d["tempo_por_no_ms"] is None and d["tempo_s"] and d["nos"]:
                 d["tempo_por_no_ms"] = 1000 * d["tempo_s"] / d["nos"]
             dados[(r["metodo"], r["id"])] = d
+        motores[nome] = chave
         metodos = sorted({m for m, _ in dados})
         if BASE not in metodos:
             problemas.append(f"{nome}: sem a linha de base '{BASE}'; medidas relativas não calculadas")
@@ -152,10 +156,13 @@ def main():
     resumo.sort(key=lambda x: (x["contribuicao"], -x["resolvidos"], x["tempo_soma"] or 1e18))
     md = ["# Comparação entre contribuições", "",
           f"Tabuleiros que exigem escolha de casas: **{n}** (os {len(tabs) - n} que a propagação resolve sozinha ficam de "
-          "fora). Gerado por `ferramentas/comparar.py`.", "",
+          "fora). Gerado por `ferramentas/comparar.py` a partir de `resultados/resultados.csv`.", "",
+          "| Contribuição (autor) | Motor determinístico | Máquina |", "|---|---|---|"]
+    md += [f"| {nome} | {m} | {q} |" for nome, (_, m, q) in motores.items()]
+    md += ["",
           "## Resolvidos e tempo de solução", "",
           "Tempo somado e mediana por tabuleiro, nos tabuleiros que todos os métodos da contribuição resolvem. São "
-          "valores absolutos: dependem da máquina e do motor (ver `metadados.json` de cada contribuição).", "",
+          "valores absolutos: dependem da máquina e do motor de cada contribuição.", "",
           "| Contribuição | Método | Resolvidos | " + " | ".join(f"U {f}" for f in FAIXAS)
           + " | Tabuleiros comuns | Tempo somado | Mediana por tabuleiro |",
           "|---|---|---|" + "---|" * len(FAIXAS) + "---|---|---|"]
@@ -179,17 +186,6 @@ def main():
         md += ["", "## Avisos", ""] + [f"- {p}" for p in problemas]
     (sai / "resumo.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
-    with open(sai / "por_tabuleiro.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        nomes = sorted(colunas)
-        campos = ["resolveu"] + DETALHE
-        w.writerow(["id", "casas_livres_U", "faixa_U"] + [f"{c}:{x}" for c in nomes for x in campos])
-        for i in exige:
-            linha = [i, tabs[i]["casas_livres_U"], tabs[i]["faixa_U"]]
-            for c in nomes:
-                x = colunas[c][i] or {}
-                linha += [x.get("ok", "")] + ["" if x.get(k) is None else round(x[k], 6) for k in DETALHE]
-            w.writerow(linha)
     print("\n".join(md))
     return 1 if any("faltam" in p or "falta " in p for p in problemas) else 0
 
