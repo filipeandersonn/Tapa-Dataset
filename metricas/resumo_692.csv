@@ -1,0 +1,5 @@
+metodo,resolvidos_692,resolvidos_833,nos_684,backtracks_684,tempo_684_min,mediana_tempo_684_ms,vezes_mais_rapido_692
+hibrido,692,832,308215,298970,1.51,17.4,259
+llm_heavy,692,832,7701,2687,2.44,59.7,17
+llm_light,687,827,264851,258564,4.82,22.0,151
+escolha_simples,686,826,2958491,2949240,13.84,17.7,265
