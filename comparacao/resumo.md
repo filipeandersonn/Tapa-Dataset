@@ -1,6 +1,6 @@
 # Comparação entre contribuições
 
-Tabuleiros que exigem escolha de casas: **693** (os 140 que a propagação resolve sozinha ficam de fora). Gerado por `ferramentas/comparar.py` a partir de `resultados/resultados.csv`.
+Tabuleiros que exigem escolha de casas: **693** (os 140 que a propagação resolve sozinha ficam de fora). Gerado por `ferramentas/comparar.py` a partir dos arquivos em `resultados/`.
 
 | Contribuição (autor) | Motor determinístico | Máquina |
 |---|---|---|

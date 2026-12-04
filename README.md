@@ -5,7 +5,7 @@ Este repositório reúne **833 tabuleiros de Tapa**, com gabarito e metadados, e
 São **duas tabelas**:
 
 1. **`dados/tabuleiros.csv` (fixa, igual para todos):** os metadados de cada tabuleiro.
-2. **`resultados/resultados.csv` (aberta):** as medições de cada método em cada tabuleiro. Cada linha diz quem fez o método e qual motor determinístico usou, e o tempo de solução é a medida principal. Quem quiser comparar o seu método acrescenta linhas a esta tabela.
+2. **Resultados (aberta), em `resultados/<autor>/<metodo>.csv`:** as medições de cada método em cada tabuleiro. Cada linha diz quem fez o método e qual motor determinístico usou, e o tempo de solução é a medida principal. Quem quiser comparar o seu método acrescenta linhas a esta tabela.
 
 O repositório tem ainda o gabarito (`dados/solucoes.json`), as células dos tabuleiros (`dados/boards*.json`) e um script que gera a comparação (`ferramentas/comparar.py` → `comparacao/resumo.md`).
 
@@ -17,12 +17,16 @@ dados/
   solucoes.json             gabarito
   boards.json               células dos 653 tabuleiros de repositórios públicos de quebra-cabeças (PPBench)
   boards-gridpuzzle.json    células dos 180 tabuleiros do gridpuzzle.com
-resultados/
-  resultados.csv            TABELA 2: uma linha por tabuleiro, método e autor
+resultados/                 TABELA 2: um arquivo por autor e método, todos com as mesmas colunas
+  filipe-andersonn/
+    escolha_simples.csv
+    hibrido.csv
+    llm_heavy.csv
+    llm_light.csv
 comparacao/
   resumo.md                 comparação gerada por ferramentas/comparar.py
 ferramentas/
-  comparar.py               confere a tabela 2 e gera comparacao/resumo.md (só biblioteca padrão do Python)
+  comparar.py               confere os arquivos da tabela 2 e gera comparacao/resumo.md (só biblioteca padrão do Python)
 ```
 
 ## Tabela 1: `dados/tabuleiros.csv`
@@ -57,9 +61,11 @@ Um motor mais fraco deixa mais casas livres, e um mais forte, menos. Por isso U 
 
 **Células (`dados/boards*.json`):** o campo `cells`, linha a linha, traz em cada célula `type` (`clue` ou `unknown`) e `label` (os números da pista). Os direitos sobre os tabuleiros são dos autores indicados em `fonte` e `url_fonte`.
 
-## Tabela 2: `resultados/resultados.csv`
+## Tabela 2: `resultados/<autor>/<metodo>.csv`
 
-Uma linha por **tabuleiro × método × autor**. O **tempo de solução (`tempo_s`)** é a medida principal. As colunas são padronizadas para que todos usem os mesmos nomes e a mesma definição:
+A tabela de resultados é dividida em um arquivo por autor e método. Todos têm as mesmas colunas e, juntos, formam uma única tabela. A divisão serve para o GitHub exibir cada arquivo como tabela, com busca, porque ele só faz isso com arquivos de até cerca de 512 KB.
+
+Em cada arquivo, uma linha por **tabuleiro**. O **tempo de solução (`tempo_s`)** é a medida principal. As colunas são padronizadas para que todos usem os mesmos nomes e a mesma definição:
 
 | Coluna | Obrigatória | Definição |
 |---|---|---|
@@ -91,12 +97,12 @@ Colunas que não se aplicam ficam vazias.
 ### Como acrescentar o seu método
 
 1. Rode o seu método e também a `escolha_simples` (decidir sempre a primeira casa desconhecida, em ordem linha a linha), na mesma máquina e no mesmo motor. O mínimo são os 693 tabuleiros com `resolve_so_com_propagacao = False`; o ideal são os 833.
-2. Acrescente as suas linhas ao fim de `resultados/resultados.csv`, com o seu nome em `autor` e o seu motor em `motor_deterministico`.
-3. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a tabela e o `comparacao/resumo.md` atualizados.
+2. Crie a pasta `resultados/<seu-nome>/` e grave um arquivo `<metodo>.csv` por método, com as colunas acima, o seu nome em `autor` e o seu motor em `motor_deterministico`. A forma mais fácil é copiar um dos arquivos de `resultados/filipe-andersonn/` e trocar os valores.
+3. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a sua pasta e o `comparacao/resumo.md` atualizado.
 
 ## Comparação (`comparacao/resumo.md`)
 
-O `comparar.py` trata como uma contribuição cada combinação de `autor`, `motor_deterministico` e `maquina`. Ele considera os 693 tabuleiros que exigem escolha e gera duas tabelas:
+O `comparar.py` lê todos os arquivos de `resultados/` e trata como uma contribuição cada combinação de `autor`, `motor_deterministico` e `maquina`. Ele considera os 693 tabuleiros que exigem escolha e gera duas tabelas:
 
 - **Resolvidos e tempo de solução:** resolvidos no total e por faixa de U, além do tempo somado e da mediana por tabuleiro nos tabuleiros que todos os métodos da contribuição resolvem. O tempo é absoluto e depende da máquina e do motor.
 - **Em relação à escolha simples da mesma contribuição:** aceleração, redução de nós, redução de backtracks, custo por nó relativo e vitórias, empates e derrotas. Como a linha de base roda na mesma máquina e no mesmo motor, essas medidas comparam métodos de autores diferentes de forma justa.

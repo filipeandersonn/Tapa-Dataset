@@ -1,4 +1,4 @@
-"""Confere a tabela de resultados (resultados/resultados.csv) e gera a comparação em comparacao/resumo.md.
+"""Confere a tabela de resultados (todos os CSV em resultados/) e gera a comparação em comparacao/resumo.md.
 
 Uso (na raiz do repositório, só biblioteca padrão do Python 3.8+):
     python ferramentas/comparar.py
@@ -77,11 +77,14 @@ def main():
     exige = [i for i, a in tabs.items() if not booleano(a["resolve_so_com_propagacao"])]
     problemas, resumo, colunas, motores = [], [], {}, {}
 
-    todas = ler_csv(RAIZ / "resultados" / "resultados.csv")
-    faltam = [c for c in OBRIGATORIAS if todas and c not in todas[0]]
-    if faltam:
-        print(f"faltam as colunas {faltam} em resultados/resultados.csv")
-        return 1
+    todas = []
+    for arq in sorted((RAIZ / "resultados").rglob("*.csv")):
+        regs = ler_csv(arq)
+        faltam = [c for c in OBRIGATORIAS if regs and c not in regs[0]]
+        if faltam:
+            print(f"faltam as colunas {faltam} em {arq.relative_to(RAIZ).as_posix()}")
+            return 1
+        todas += regs
     grupos = {}
     for r in todas:
         if (r.get("metodo") or "").strip():
@@ -156,7 +159,7 @@ def main():
     resumo.sort(key=lambda x: (x["contribuicao"], -x["resolvidos"], x["tempo_soma"] or 1e18))
     md = ["# Comparação entre contribuições", "",
           f"Tabuleiros que exigem escolha de casas: **{n}** (os {len(tabs) - n} que a propagação resolve sozinha ficam de "
-          "fora). Gerado por `ferramentas/comparar.py` a partir de `resultados/resultados.csv`.", "",
+          "fora). Gerado por `ferramentas/comparar.py` a partir dos arquivos em `resultados/`.", "",
           "| Contribuição (autor) | Motor determinístico | Máquina |", "|---|---|---|"]
     md += [f"| {nome} | {m} | {q} |" for nome, (_, m, q) in motores.items()]
     md += ["",
