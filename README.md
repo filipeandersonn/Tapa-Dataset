@@ -46,7 +46,7 @@ Uma linha por tabuleiro, com tudo o que pertence ao tabuleiro e não depende de 
 | `movimentos_fonte` | Metadado `numberRequiredMoves` do PPBench (coincide com o número de casas pretas) |
 | `grupo_selecao_llm` | Papel do tabuleiro na seleção das funções de LLM da tabela 2:<br>`treino_validacao`: 180 tabuleiros usados para escolher as funções, e que por isso podem favorecê-las;<br>`teste_414`: teste final;<br>`nunca_usado`: 239 tabuleiros fora de qualquer etapa |
 
-**Como U foi calculado:** com o motor determinístico `tapa_motor`, de Juan Ramón Belchior de França Silva. Ele aplica três regras até o ponto fixo:
+**Como U foi calculado:** com o motor determinístico [`tapa_motor`](https://github.com/filipeandersonn/tapa-motor-deterministico), de Juan Ramón Belchior de França Silva. Ele aplica três regras até o ponto fixo:
 - revisão das pistas (AC-3: para cada pista, mantém só os padrões compatíveis com as casas já decididas);
 - proibição de blocos pretos 2×2;
 - conectividade das casas pretas (Tarjan).
@@ -131,7 +131,7 @@ O `comparar.py` trata como uma contribuição cada combinação de `autor`, `mot
 ```
 
 **Como foi medido:**
-- **Busca e motor:** busca em profundidade com o motor determinístico `tapa_motor`, de Juan Ramón Belchior de França Silva.
+- **Busca e motor:** busca em profundidade com o motor determinístico [`tapa_motor`](https://github.com/filipeandersonn/tapa-motor-deterministico), de Juan Ramón Belchior de França Silva.
 - **Tempo:** decorrido, num processo novo por resolução, com os quatro métodos de cada tabuleiro na mesma rodada. O processo ficou fixado nos núcleos de desempenho (Intel i7-12700H, Windows 11, Python 3.11).
 - **Repetições:** mediana de 3 nos 414 tabuleiros de teste e nos 107 pequenos, e 1 nos demais.
 - **Limite:** 1 milhão de nós, sem tempo máximo. A exceção é o `tapa-bakpao-puz-44x44`, em que a heavy e o híbrido pararam em 600 s.
