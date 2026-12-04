@@ -1,111 +1,132 @@
 # Tapa-Dataset
 
-Este repositório reúne **833 tabuleiros de Tapa** com gabarito, atributos de cada tabuleiro e um formato aberto para comparar métodos de resolução. Qualquer pessoa pode acrescentar os resultados do próprio método e comparar com os outros, sem depender da máquina nem do motor que usou.
+Este repositório reúne **833 tabuleiros de Tapa**, com gabarito e metadados, e um formato aberto para registrar e comparar resultados de métodos de resolução.
+
+O repositório tem duas partes:
+
+1. **Dataset (fixo, igual para todos):** os tabuleiros, o gabarito e uma tabela com todos os metadados de cada tabuleiro.
+2. **Resultados (aberto):** cada pessoa ou grupo registra, numa pasta própria, as medições dos seus métodos em cada tabuleiro, com o tempo de solução como medida principal. Um script junta todas as contribuições numa comparação.
 
 Os tabuleiros são os mesmos que o frontend [Tapa-Puzzle-Frontend](https://github.com/filipeandersonn/Tapa-Puzzle-Frontend) usa em `assets/`. Os arquivos foram copiados sem nenhuma alteração.
 
 ## Estrutura
 
 ```
-dados/
-  boards.json               653 tabuleiros de repositórios públicos de quebra-cabeças (PPBench)
-  boards-gridpuzzle.json    180 tabuleiros do gridpuzzle.com
-  solucoes.json             gabarito de cada tabuleiro
-  atributos.csv             atributos fixos de cada tabuleiro, inclusive U e a flag de propagação
-resultados/
-  <contribuicao>/           uma pasta por contribuição (pessoa, grupo ou implementação)
-    resultados.csv          uma linha por tabuleiro e método, no formato padrão
-    metadados.json          motor, máquina, limites e descrição dos métodos
-comparacao/
-  resumo.md                 tabela comparativa de todas as contribuições
-  por_tabuleiro.csv         resultado e tempo de cada método em cada tabuleiro
+dados/                        PARTE FIXA
+  boards.json                 653 tabuleiros de repositórios públicos de quebra-cabeças (PPBench)
+  boards-gridpuzzle.json      180 tabuleiros do gridpuzzle.com
+  tabuleiros.csv              metadados de cada tabuleiro (uma linha por tabuleiro)
+  solucoes.json               gabarito
+modelo/
+  resultados_modelo.csv       planilha em branco no formato padrão, com os 833 ids
+  metadados_modelo.json       modelo da descrição da contribuição
+resultados/                   PARTE ABERTA: uma pasta por contribuição
+  tapaevolve-ac3/
+    resultados.csv            medições de cada método em cada tabuleiro
+    metadados.json            motor, máquina, limites e métodos
+comparacao/                   gerado por ferramentas/comparar.py
+  resumo.md                   tabela comparativa de todas as contribuições
+  por_tabuleiro.csv           tempo, nós, backtracks... de cada método em cada tabuleiro, lado a lado
 ferramentas/
-  comparar.py               confere as contribuições e gera comparacao/ (só biblioteca padrão do Python)
+  comparar.py                 confere as contribuições e gera comparacao/ (só biblioteca padrão do Python)
 ```
 
-## Tabuleiros
+## Parte fixa: tabuleiros e metadados
 
-`dados/boards.json` e `dados/boards-gridpuzzle.json` são listas de objetos com estes campos:
+### `dados/tabuleiros.csv`
 
-| Campo | Significado |
-|---|---|
-| `id` | Identificador único, usado em todos os outros arquivos |
-| `width`, `height`, `area` | Dimensões e número de células |
-| `sourceName`, `sourceUrl` | Autor ou site de origem e o endereço da publicação |
-| `puzzlinkUrl` | O mesmo tabuleiro no puzz.link, quando existe |
-| `clueCount` | Número de pistas |
-| `numberRequiredMoves` / `difficulty` | Metadado da fonte (`boards.json` / `boards-gridpuzzle.json`) |
-| `cells` | Células em ordem linha a linha. `type` é `clue` ou `unknown`; `label` traz os números da pista |
-
-Os direitos sobre os tabuleiros são dos autores indicados em `sourceName` e `sourceUrl`.
-
-**Gabarito (`dados/solucoes.json`):** para cada `id`, uma sequência de `0` e `1` em ordem linha a linha, com `1` = casa preta e `0` = casa branca (as pistas são sempre brancas). Todos os gabaritos foram conferidos por um validador das regras. Se o seu método encontrar uma solução válida diferente do gabarito, avise numa issue.
-
-## Atributos (`dados/atributos.csv`)
+Uma linha por tabuleiro, com tudo o que pertence ao tabuleiro e não depende de método:
 
 | Coluna | Significado |
 |---|---|
-| `id`, `conjunto` | Identificador; `ppbench` ou `gridpuzzle` |
-| `fonte`, `url_fonte`, `url_puzzlink` | Origem do tabuleiro |
-| `largura`, `altura`, `area`, `pistas` | Dimensões e número de pistas |
-| `casas_livres_U` | **U**: quantas casas continuam desconhecidas depois da propagação inicial, antes de qualquer escolha |
-| `resolve_so_com_propagacao` | **`True` quando U = 0**: a propagação sozinha resolve o tabuleiro, e nenhum método precisa escolher casas. **`False`**: é preciso escolher casas (busca) |
+| `id` | Identificador único, usado em todos os arquivos |
+| `conjunto` | `ppbench` ou `gridpuzzle` |
+| `fonte`, `url_fonte`, `url_puzzlink` | Autor ou site de origem, endereço da publicação e o tabuleiro no puzz.link (quando existe) |
+| `largura`, `altura`, `area` | Dimensões e número de células |
+| `pistas`, `densidade_pistas` | Número de pistas e pistas ÷ área |
+| `casas_desconhecidas_iniciais` | Área menos as pistas: as casas a pintar |
+| `casas_livres_U` | **U**: casas que continuam desconhecidas depois da propagação inicial, antes de qualquer escolha |
+| `fracao_livre_U` | U ÷ casas desconhecidas iniciais |
+| `resolve_so_com_propagacao` | **`True` quando U = 0:** a propagação sozinha resolve o tabuleiro, e nenhum método precisa escolher casas. **`False`:** é preciso escolher casas (busca). São 140 `True` e 693 `False` |
 | `faixa_U` | `0`, `1-30`, `31-100`, `101-200` ou `201+` |
-| `grupo_selecao_llm` | Papel no nosso trabalho: `treino_validacao` (usado para escolher as funções da LLM), `teste_414` (teste final) ou `nunca_usado` |
+| `casas_pretas_solucao`, `fracao_pretas_solucao` | Casas pretas no gabarito e a fração da área |
+| `dificuldade_fonte` | Dificuldade informada pelo gridpuzzle.com (`easy`, `normal`, `hard`...) |
+| `movimentos_fonte` | Metadado `numberRequiredMoves` do PPBench |
+| `grupo_selecao_llm` | Papel do tabuleiro na seleção das nossas funções de LLM:<br>`treino_validacao`: 180 tabuleiros usados para escolher as funções, e que por isso podem favorecê-las;<br>`teste_414`: teste final;<br>`nunca_usado`: 239 tabuleiros fora de qualquer etapa da seleção.<br>Quem ajustar o próprio método num subconjunto deve relatar também o desempenho fora dele |
 
-**Como U foi calculado:** com a propagação determinística da contribuição `tapaevolve-ac3`, aplicando até o ponto fixo:
-- revisão das pistas (AC-3: para cada pista, só os padrões compatíveis com as casas já decididas);
-- a regra que proíbe blocos pretos 2×2;
-- a conectividade das casas pretas (Tarjan).
+**Como U foi calculado:** a propagação é aplicada até o ponto fixo, com três regras:
+- revisão das pistas (AC-3: para cada pista, mantém só os padrões compatíveis com as casas já decididas);
+- proibição de blocos pretos 2×2;
+- conectividade das casas pretas (Tarjan).
 
-Uma propagação mais fraca deixa mais casas livres, e uma mais forte, menos. Por isso U e a flag são atributos de referência: servem para separar os tabuleiros e montar faixas iguais para todos, e não medem o seu motor. A flag separa os 140 tabuleiros que não testam a heurística dos 693 que testam.
+Uma propagação mais fraca deixa mais casas livres, e uma mais forte, menos. Por isso U e `resolve_so_com_propagacao` são atributos de referência do tabuleiro: servem para separar e agrupar os tabuleiros da mesma forma para todos, e não medem o motor de cada contribuição.
 
-## Métricas: o que se compara entre contribuições
+### `dados/solucoes.json` e `dados/boards*.json`
 
-Tempo, nós e backtracks dependem da máquina, da linguagem e da força da propagação, e por isso não se comparam diretamente entre contribuições. A comparação usa medidas relativas, calculadas dentro de cada contribuição.
+- **Gabarito:** para cada `id`, uma sequência de `0` e `1` em ordem linha a linha, com `1` = casa preta e `0` = casa branca (as pistas são sempre brancas). Todos os gabaritos foram conferidos por um validador das regras. Se o seu método encontrar uma solução válida diferente, avise numa issue.
+- **Tabuleiros:** os arquivos `boards*.json` trazem as células (`cells`, linha a linha, com `type` igual a `clue` ou `unknown` e `label` com os números da pista) e os campos originais da fonte. Os direitos sobre os tabuleiros são dos autores indicados em `fonte` e `url_fonte`.
 
-| Métrica | Agnóstica? | Como |
+## Parte aberta: resultados dos métodos
+
+Cada contribuição tem uma pasta `resultados/<nome>/` com `resultados.csv` e `metadados.json`. O `resultados.csv` tem **uma linha por tabuleiro e método**. O **tempo de solução (`tempo_s`) é a medida principal**; as outras colunas são padronizadas para que todos usem os mesmos nomes e a mesma definição:
+
+| Coluna | Obrigatória | Definição |
 |---|---|---|
-| Resolvidos | Sim | Quantos dos 693 tabuleiros que exigem escolha o método resolve. Com a coluna `solucao`, cada solução é conferida com o gabarito |
-| Aceleração sobre a escolha simples | Sim | Média geométrica de tempo_escolha_simples ÷ tempo_método, com as duas medidas na mesma máquina e no mesmo motor, nos tabuleiros em que os dois resolvem |
-| Redução de nós sobre a escolha simples | Sim | Média geométrica de nós_escolha_simples ÷ nós_método no mesmo motor: mede o quanto a regra de escolha encurta a busca |
-| Vitórias / empates / derrotas | Sim | Por tabuleiro, contra a escolha simples da mesma contribuição (empate quando a diferença fica em até 5% ou 10 ms) |
-| Tempo, nós e backtracks absolutos | Não | Ficam como contexto, junto com `metadados.json` |
+| `id` | sim | `id` do tabuleiro |
+| `metodo` | sim | Nome curto do método. A linha de base deve se chamar `escolha_simples` |
+| `resolveu` | sim | `True` se encontrou a solução dentro do limite declarado |
+| `tempo_s` | sim | **Tempo de solução** em segundos: tempo decorrido da resolução do tabuleiro (de preferência a mediana de repetições). Quando não resolveu, o tempo até parar |
+| `solucao` | recomendada | Solução encontrada, no formato do gabarito. Com ela, `comparar.py` confere cada resultado |
+| `motivo_parada` | recomendada | `resolveu`, `limite_nos`, `limite_tempo` ou `erro` |
+| `repeticoes`, `tempo_min_s`, `tempo_max_s` | recomendadas | Número de repetições e dispersão do tempo |
+| `nos` | recomendada | Nós da árvore de busca (cada estado visitado, inclusive a raiz) |
+| `backtracks` | recomendada | Retrocessos: ramos abandonados depois de falhar |
+| `decisoes` | opcional | Casas escolhidas pela regra de escolha (nós em que houve ramificação) |
+| `contradicoes` | opcional | Nós em que a propagação encontrou contradição |
+| `profundidade_max` | opcional | Maior profundidade atingida na busca |
+| `atribuicoes_propagadas` | opcional | Casas pintadas pela propagação, somadas em todos os nós |
+| `tempo_por_no_ms` | opcional | Tempo ÷ nós, em milissegundos; se ficar vazio, `comparar.py` calcula |
+| `memoria_mb` | opcional | Pico de memória |
+| `observacao` | opcional | Texto livre |
 
-A **escolha simples** é a linha de base comum: decide sempre a primeira casa desconhecida, em ordem linha a linha, sem nenhum cálculo de heurística. Como ela roda no motor e na máquina de cada contribuição, a razão com ela cancela essas diferenças e isola o efeito da regra de escolha.
+Colunas que não se aplicam ficam vazias. Outras colunas podem ser acrescentadas ao fim.
+
+O `metadados.json` descreve o motor de propagação, a linguagem, a máquina, como o tempo foi medido, as repetições, os limites (nós e/ou tempo) e cada método. O modelo está em `modelo/metadados_modelo.json`.
+
+## Comparação (`comparacao/`)
+
+`python ferramentas/comparar.py` confere todas as contribuições (formato, ids, soluções contra o gabarito) e gera:
+
+- **`resumo.md`**, com duas tabelas, ambas sobre os 693 tabuleiros que exigem escolha:
+  - **Resolvidos e tempo de solução:** resolvidos no total e por faixa de U, além do tempo somado e da mediana por tabuleiro nos tabuleiros que todos os métodos da contribuição resolvem. O tempo é absoluto e depende da máquina e do motor.
+  - **Em relação à escolha simples da mesma contribuição:** aceleração, redução de nós, redução de backtracks, custo por nó relativo e vitórias, empates e derrotas. Como a escolha simples roda na mesma máquina e no mesmo motor, essas medidas comparam métodos de contribuições diferentes de forma justa.
+- **`por_tabuleiro.csv`**: para cada tabuleiro, `resolveu`, `tempo_s`, `nos`, `backtracks`, `decisoes` e `tempo_por_no_ms` de cada método de cada contribuição, lado a lado.
+
+A **escolha simples** (decidir sempre a primeira casa desconhecida, em ordem linha a linha) é a linha de base porque qualquer implementação consegue reproduzi-la.
+
+### Resultado atual
+
+| Método | Resolvidos (de 693) | Tempo somado* | Mediana* | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
+|---|---|---|---|---|---|---|---|---|
+| hibrido | 692 | 1,5 min | 17 ms | 1,04× | 1,05× | 1,06× | 1,00× | 39 / 635 / 18 |
+| llm_heavy | 692 | 2,4 min | 60 ms | 0,38× | 6,29× | 17,72× | 17,38× | 55 / 161 / 476 |
+| llm_light | 687 | 4,8 min | 22 ms | 0,88× | 2,00× | 2,35× | 2,28× | 109 / 416 / 164 |
+| escolha_simples | 686 | 13,8 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 686 / 0 |
+
+\* Valores da contribuição `tapaevolve-ac3`, nos 684 tabuleiros que os quatro métodos resolvem.
+
+**Como ler:**
+- **LLM heavy:** reduz a árvore em 6,3× no tabuleiro típico, mas cada nó custa 17× o da escolha simples, porque ela testa preto e branco em cada casa.
+- **Híbrido:** é a escolha simples na maioria dos tabuleiros, e só passa para a heavy quando a escolha simples explode.
 
 ## Como contribuir
 
 1. Crie a pasta `resultados/<nome-da-sua-contribuicao>/`.
-2. Rode seus métodos e também a escolha simples, na mesma máquina e no mesmo motor, de preferência nos 833 tabuleiros (no mínimo, nos 693 com `resolve_so_com_propagacao = False`).
-3. Grave `resultados.csv` com uma linha por tabuleiro e método:
+2. Copie `modelo/resultados_modelo.csv` como `resultados.csv`. Para cada método, preencha uma linha por tabuleiro: copie as linhas se tiver mais de um método. Inclua sempre a `escolha_simples`, rodada na mesma máquina e no mesmo motor.
+3. Copie `modelo/metadados_modelo.json` como `metadados.json` e preencha.
+4. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a sua pasta e a `comparacao/` atualizada.
 
-   | Coluna | Obrigatória | Conteúdo |
-   |---|---|---|
-   | `id` | sim | `id` do tabuleiro |
-   | `metodo` | sim | Nome curto do método. A linha de base deve se chamar `escolha_simples` |
-   | `resolveu` | sim | `True` ou `False`, dentro do seu limite |
-   | `tempo_s` | sim | Tempo em segundos (de preferência a mediana de repetições) |
-   | `nos` | recomendada | Nós da árvore de busca |
-   | `backtracks` | recomendada | Retrocessos |
-   | `solucao` | recomendada | A solução encontrada, no formato do gabarito. Sem ela, `resolveu` é aceito como declarado |
-
-   Outras colunas podem ser acrescentadas livremente.
-4. Grave `metadados.json` descrevendo o motor de propagação, a linguagem, a máquina, como o tempo foi medido, os limites (tempo ou nós) e cada método. Use `resultados/tapaevolve-ac3/metadados.json` como modelo.
-5. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a sua pasta e a `comparacao/` atualizada.
-
-## Comparação atual (`comparacao/resumo.md`)
-
-| Contribuição | Método | Resolvidos (de 693) | Aceleração | Redução de nós | V / E / D |
-|---|---|---|---|---|---|
-| tapaevolve-ac3 | hibrido | 692 | 1,04× | 1,05× | 39 / 635 / 18 |
-| tapaevolve-ac3 | llm_heavy | 692 | 0,38× | 6,29× | 55 / 161 / 476 |
-| tapaevolve-ac3 | llm_light | 687 | 0,88× | 2,00× | 109 / 416 / 164 |
-| tapaevolve-ac3 | escolha_simples | 686 | 1,00× | 1,00× | 0 / 686 / 0 |
-
-**Como ler:**
-- **LLM heavy:** reduz a árvore em 6,3× no tabuleiro típico, mas cada nó custa mais (ela testa preto e branco em cada casa), e por isso é mais lenta que a escolha simples em quase 70% dos tabuleiros.
-- **Híbrido:** empata com a escolha simples na maioria dos tabuleiros, porque nesses ela faz a mesma busca. Ganha e resolve os tabuleiros em que a escolha simples explode.
+O mínimo são os 693 tabuleiros com `resolve_so_com_propagacao = False`; o ideal são os 833.
 
 ## Contribuição `tapaevolve-ac3`
 
@@ -126,20 +147,13 @@ A **escolha simples** é a linha de base comum: decide sempre a primeira casa de
 ```
 
 **Como foi medido:**
-- **Busca e propagação:** busca em profundidade com a propagação descrita em "Atributos".
-- **Tempo:** decorrido, num processo novo por resolução, com os quatro métodos de cada tabuleiro na mesma rodada. O processo ficou fixado nos núcleos de desempenho (Intel i7-12700H).
+- **Busca:** em profundidade, com a propagação descrita acima.
+- **Tempo:** decorrido, num processo novo por resolução, com os quatro métodos de cada tabuleiro na mesma rodada. O processo ficou fixado nos núcleos de desempenho (Intel i7-12700H, Windows 11).
 - **Repetições:** mediana de 3 nos 414 tabuleiros de teste e nos 107 pequenos, e 1 nos demais.
-- **Limite:** sem tempo máximo; cada resolução vai até resolver ou até 1 milhão de nós. A exceção é o `tapa-bakpao-puz-44x44`, em que a heavy e o híbrido pararam em 600 s.
-- **Conferência:** todas as soluções conferem com o gabarito.
-
-**Colunas a mais em `resultados/tapaevolve-ac3/resultados.csv`:**
-
-| Coluna | Significado |
-|---|---|
-| `confere_gabarito` | Solução conferida com o gabarito |
-| `motivo_parada` | `resolveu`, `limite_nos` ou `limite_tempo` |
-| `tempo_min_s`, `tempo_max_s`, `repeticoes` | Dispersão entre as repetições |
-| `origem_backtracks` | Como os backtracks foram obtidos:<br>`contagem`: contados à parte e conferidos com os nós;<br>`recontado_por_fase`: no híbrido, recontados a partir dos nós de cada fase;<br>`igual_escolha_simples`: no híbrido que não passou para a heavy, os mesmos da escolha simples |
-| `passou_para_heavy` | Só para o híbrido: se a escolha simples não resolveu em 2 s e a heavy entrou |
-
-O arquivo `metricas_por_tabuleiro.csv` traz as mesmas medições lado a lado, uma linha por tabuleiro.
+- **Limites:** sem tempo máximo; cada resolução vai até resolver ou até 1 milhão de nós. A exceção é o `tapa-bakpao-puz-44x44`, em que a heavy e o híbrido pararam em 600 s.
+- **Soluções:** todas conferem com o gabarito, e por isso a coluna `solucao` repete o gabarito.
+- **Contagens:** `decisoes`, `contradicoes`, `profundidade_max` e `atribuicoes_propagadas` vêm de uma rodada de contagem à parte, conferida com os nós.
+- **Contagens do híbrido:**
+  - nos tabuleiros em que ele passou para a heavy, há só nós e backtracks (recontados por fase);
+  - nos demais, a busca é a mesma da escolha simples.
+- **Memória:** não foi medida.
