@@ -50,7 +50,7 @@ Uma linha por tabuleiro, com tudo o que pertence ao tabuleiro e não depende de 
 | `resolve_so_com_propagacao` | **`True` quando U = 0:** a propagação sozinha resolve o tabuleiro, e nenhum método precisa escolher casas. **`False`:** é preciso escolher casas (busca). São 140 `True` e 693 `False` |
 | `faixa_U` | `0`, `1-30`, `31-100`, `101-200` ou `201+` |
 | `casas_pretas_solucao`, `fracao_pretas_solucao` | Casas pretas no gabarito e a fração da área |
-| `dificuldade_fonte` | Dificuldade informada pelo gridpuzzle.com (`easy`, `normal`, `hard`...) |
+| `dificuldade_fonte` | Dificuldade informada pelo gridpuzzle.com (`easy`, `medium`, `hard`) |
 | `movimentos_fonte` | Metadado `numberRequiredMoves` do PPBench |
 | `grupo_selecao_llm` | Papel do tabuleiro na seleção das nossas funções de LLM:<br>`treino_validacao`: 180 tabuleiros usados para escolher as funções, e que por isso podem favorecê-las;<br>`teste_414`: teste final;<br>`nunca_usado`: 239 tabuleiros fora de qualquer etapa da seleção.<br>Quem ajustar o próprio método num subconjunto deve relatar também o desempenho fora dele |
 
