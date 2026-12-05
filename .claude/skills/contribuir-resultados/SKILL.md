@@ -26,7 +26,7 @@ Leia o `README.md` do repositório, nas seções "Tabela 1" e "Tabela 2". Elas d
 id,metodo,autor,motor_deterministico,motor_autor,motor_repositorio,maquina,limite,resolveu,tempo_s,solucao,motivo_parada,repeticoes,tempo_min_s,tempo_max_s,nos,backtracks,decisoes,contradicoes,profundidade_max,atribuicoes_propagadas,tempo_por_no_ms,memoria_mb,observacao
 ```
 
-Obrigatórias: `id`, `metodo`, `autor`, `motor_deterministico`, `resolveu`, `tempo_s`. O **tempo de solução (`tempo_s`) é a medida principal**. Um exemplo completo está em `resultados/filipe-andersonn/`.
+Obrigatórias: `id`, `metodo`, `autor`, `motor_deterministico`, `resolveu`, `tempo_s`. O **tempo de solução (`tempo_s`) é a medida principal**. Um exemplo completo está em `resultados/filipe-silveira/`.
 
 ## 2. Coletar as informações da pessoa
 
