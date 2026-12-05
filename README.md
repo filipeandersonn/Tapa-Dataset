@@ -18,7 +18,7 @@ dados/
   boards.json               células dos 653 tabuleiros de repositórios públicos de quebra-cabeças (PPBench)
   boards-gridpuzzle.json    células dos 180 tabuleiros do gridpuzzle.com
 resultados/                 TABELA 2: um arquivo por autor e método, todos com as mesmas colunas
-  filipe-andersonn/
+  filipe-silveira/
     escolha_simples.csv
     hibrido.csv
     llm_heavy.csv
@@ -99,7 +99,7 @@ Colunas que não se aplicam ficam vazias.
 **À mão:**
 
 1. Rode o seu método e também a `escolha_simples` (decidir sempre a primeira casa desconhecida, em ordem linha a linha), na mesma máquina e no mesmo motor. O mínimo são os 693 tabuleiros com `resolve_so_com_propagacao = False`; o ideal são os 833.
-2. Crie a pasta `resultados/<seu-nome>/` e grave um arquivo `<metodo>.csv` por método, com as colunas acima, o seu nome em `autor` e o seu motor em `motor_deterministico`. A forma mais fácil é copiar um dos arquivos de `resultados/filipe-andersonn/` e trocar os valores.
+2. Crie a pasta `resultados/<seu-nome>/` e grave um arquivo `<metodo>.csv` por método, com as colunas acima, o seu nome em `autor` e o seu motor em `motor_deterministico`. A forma mais fácil é copiar um dos arquivos de `resultados/filipe-silveira/` e trocar os valores.
 3. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a sua pasta e o `comparacao/resumo.md` atualizado.
 
 ## Comparação (`comparacao/resumo.md`)
@@ -113,14 +113,14 @@ O `comparar.py` lê todos os arquivos de `resultados/` e trata como uma contribu
 
 | Autor | Método | Resolvidos (de 693) | Tempo somado* | Mediana* | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
 |---|---|---|---|---|---|---|---|---|---|
-| Filipe Andersonn | hibrido | 692 | 1,5 min | 17 ms | 1,04× | 1,05× | 1,06× | 1,00× | 39 / 635 / 18 |
-| Filipe Andersonn | llm_heavy | 692 | 2,4 min | 60 ms | 0,38× | 6,29× | 17,72× | 17,38× | 55 / 161 / 476 |
-| Filipe Andersonn | llm_light | 687 | 4,8 min | 22 ms | 0,88× | 2,00× | 2,35× | 2,28× | 109 / 416 / 164 |
-| Filipe Andersonn | escolha_simples | 686 | 13,8 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 686 / 0 |
+| Filipe Silveira | hibrido | 692 | 1,5 min | 17 ms | 1,04× | 1,05× | 1,06× | 1,00× | 39 / 635 / 18 |
+| Filipe Silveira | llm_heavy | 692 | 2,4 min | 60 ms | 0,38× | 6,29× | 17,72× | 17,38× | 55 / 161 / 476 |
+| Filipe Silveira | llm_light | 687 | 4,8 min | 22 ms | 0,88× | 2,00× | 2,35× | 2,28× | 109 / 416 / 164 |
+| Filipe Silveira | escolha_simples | 686 | 13,8 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 686 / 0 |
 
 \* Nos 684 tabuleiros que os quatro métodos resolvem.
 
-## Métodos de Filipe Andersonn
+## Métodos de Filipe Silveira
 
 | Método | Regra de escolha |
 |---|---|
