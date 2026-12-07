@@ -12,10 +12,10 @@ Tempo somado e mediana por tabuleiro, nos tabuleiros que todos os métodos da co
 
 | Contribuição | Método | Resolvidos | U 1-30 | U 31-100 | U 101-200 | U 201+ | Tabuleiros comuns | Tempo somado | Mediana por tabuleiro |
 |---|---|---|---|---|---|---|---|---|---|
-| Filipe Silveira | hibrido | 692/693 | 193/193 | 426/426 | 56/56 | 17/18 | 684 | 90.8 s | 17 ms |
-| Filipe Silveira | llm_heavy | 692/693 | 193/193 | 426/426 | 56/56 | 17/18 | 684 | 2.4 min | 60 ms |
-| Filipe Silveira | llm_light | 687/693 | 193/193 | 426/426 | 56/56 | 12/18 | 684 | 4.8 min | 22 ms |
-| Filipe Silveira | escolha_simples | 686/693 | 193/193 | 426/426 | 55/56 | 12/18 | 684 | 13.8 min | 18 ms |
+| Filipe Silveira | llm_heavy | 693/693 | 193/193 | 426/426 | 56/56 | 18/18 | 685 | 3.0 min | 60 ms |
+| Filipe Silveira | hibrido | 692/693 | 193/193 | 426/426 | 56/56 | 17/18 | 685 | 2.1 min | 17 ms |
+| Filipe Silveira | llm_light | 687/693 | 193/193 | 426/426 | 56/56 | 12/18 | 685 | 6.0 min | 22 ms |
+| Filipe Silveira | escolha_simples | 687/693 | 193/193 | 426/426 | 55/56 | 13/18 | 685 | 187.3 min | 18 ms |
 
 ## Em relação à escolha simples da mesma contribuição
 
@@ -23,7 +23,7 @@ Medidas que não dependem da máquina nem do motor, nos tabuleiros em que o mét
 
 | Contribuição | Método | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
 |---|---|---|---|---|---|---|
-| Filipe Silveira | hibrido | 1.04× | 1.05× | 1.06× | 1.00× | 39 / 635 / 18 |
-| Filipe Silveira | llm_heavy | 0.38× | 6.29× | 17.72× | 17.38× | 55 / 161 / 476 |
-| Filipe Silveira | llm_light | 0.88× | 2.00× | 2.35× | 2.28× | 109 / 416 / 164 |
-| Filipe Silveira | escolha_simples | 1.00× | 1.00× | 1.00× | 1.00× | 0 / 686 / 0 |
+| Filipe Silveira | llm_heavy | 0.39× | 6.39× | 22.87× | 17.42× | 56 / 161 / 476 |
+| Filipe Silveira | hibrido | 1.05× | 1.07× | 1.08× | 1.00× | 39 / 635 / 18 |
+| Filipe Silveira | llm_light | 0.88× | 2.02× | 2.37× | 2.28× | 109 / 416 / 164 |
+| Filipe Silveira | escolha_simples | 1.00× | 1.00× | 1.00× | 1.00× | 0 / 687 / 0 |

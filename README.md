@@ -113,12 +113,14 @@ O `comparar.py` lê todos os arquivos de `resultados/` e trata como uma contribu
 
 | Autor | Método | Resolvidos (de 693) | Tempo somado* | Mediana* | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
 |---|---|---|---|---|---|---|---|---|---|
-| Filipe Silveira | hibrido | 692 | 1,5 min | 17 ms | 1,04× | 1,05× | 1,06× | 1,00× | 39 / 635 / 18 |
-| Filipe Silveira | llm_heavy | 692 | 2,4 min | 60 ms | 0,38× | 6,29× | 17,72× | 17,38× | 55 / 161 / 476 |
-| Filipe Silveira | llm_light | 687 | 4,8 min | 22 ms | 0,88× | 2,00× | 2,35× | 2,28× | 109 / 416 / 164 |
-| Filipe Silveira | escolha_simples | 686 | 13,8 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 686 / 0 |
+| Filipe Silveira | llm_heavy | 693 | 3,0 min | 60 ms | 0,39× | 6,39× | 22,87× | 17,42× | 56 / 161 / 476 |
+| Filipe Silveira | hibrido | 692 | 2,1 min | 17 ms | 1,05× | 1,07× | 1,08× | 1,00× | 39 / 635 / 18 |
+| Filipe Silveira | llm_light | 687 | 6,0 min | 22 ms | 0,88× | 2,02× | 2,37× | 2,28× | 109 / 416 / 164 |
+| Filipe Silveira | escolha_simples | 687 | 187,3 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 687 / 0 |
 
-\* Nos 684 tabuleiros que os quatro métodos resolvem.
+\* Nos 685 tabuleiros que os quatro métodos resolvem.
+
+A Heavy resolveu o Bakpao 44×44 em 93.336,89 s, e a escolha simples resolveu o Kurotento 36×20 em 10.409,74 s. Essas duas medições correspondem a uma execução por par, sem limite de nós ou tempo, com buscas em paralelo e registro periódico de progresso. O Kurotento passou a integrar o grupo comum e responde pela maior parte do tempo somado da escolha simples. O Bakpao entra na contagem de resolvidos da Heavy e fica fora do grupo comum.
 
 ## Métodos de Filipe Silveira
 
