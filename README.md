@@ -113,14 +113,14 @@ O `comparar.py` lê todos os arquivos de `resultados/` e trata como uma contribu
 
 | Autor | Método | Resolvidos (de 693) | Tempo somado* | Mediana* | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
 |---|---|---|---|---|---|---|---|---|---|
-| Filipe Silveira | llm_heavy | 693 | 3,0 min | 60 ms | 0,39× | 6,39× | 22,87× | 17,42× | 56 / 161 / 476 |
-| Filipe Silveira | hibrido | 692 | 2,1 min | 17 ms | 1,05× | 1,07× | 1,08× | 1,00× | 39 / 635 / 18 |
-| Filipe Silveira | llm_light | 687 | 6,0 min | 22 ms | 0,88× | 2,02× | 2,37× | 2,28× | 109 / 416 / 164 |
-| Filipe Silveira | escolha_simples | 687 | 187,3 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 687 / 0 |
+| Filipe Silveira | llm_heavy | 693 | 3,3 min | 60 ms | 0,40× | 6,68× | 27,80× | 17,44× | 56 / 161 / 476 |
+| Filipe Silveira | hibrido | 692 | 2,4 min | 17 ms | 1,07× | 1,11× | 1,12× | 1,00× | 39 / 635 / 18 |
+| Filipe Silveira | escolha_simples | 691 | 224,6 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 691 / 0 |
+| Filipe Silveira | llm_light | 689 | 1.066,9 min | 22 ms | 0,87× | 2,01× | 2,35× | 2,31× | 109 / 416 / 166 |
 
-\* Nos 685 tabuleiros que os quatro métodos resolvem.
+\* Nos 689 tabuleiros que os quatro métodos resolvem.
 
-A Heavy resolveu o Bakpao 44×44 em 93.336,89 s, e a escolha simples resolveu o Kurotento 36×20 em 10.409,74 s. Essas duas medições correspondem a uma execução por par, sem limite de nós ou tempo, com buscas em paralelo e registro periódico de progresso. O Kurotento passou a integrar o grupo comum e responde pela maior parte do tempo somado da escolha simples. O Bakpao entra na contagem de resolvidos da Heavy e fica fora do grupo comum.
+A Heavy resolveu o Bakpao 44×44 em 93.336,89 s. A rodada complementar acrescentou sete soluções, cinco da escolha simples e duas da Light. Cada novo resultado corresponde a uma execução sem limite de nós ou tempo, com buscas concorrentes e registro periódico de progresso. O Bakpao entra na contagem de resolvidos da Heavy. O Kurotento, com 10.409,74 s na escolha simples, responde pela maior parte do tempo somado desse método no grupo comum. Na Light, o Tckmn e o Puzzle Maestro concentram a maior parte do tempo somado. As medianas mostram o tempo típico por tabuleiro.
 
 ## Métodos de Filipe Silveira
 
