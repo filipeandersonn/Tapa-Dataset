@@ -1,0 +1,23 @@
+{
+  "completed": 833,
+  "total": 833,
+  "solved": 833,
+  "matchesKey": 833,
+  "validAlternatives": [],
+  "statusCounts": {
+    "OPTIMAL": 833
+  },
+  "cpuSeconds": 8291.296875,
+  "wallSecondsSummed": 2711.76516739995,
+  "solvedMedianWallSeconds": 0.12435830000322312,
+  "byDataset": {
+    "ppbench": {
+      "completed": 653,
+      "solved": 653
+    },
+    "gridpuzzle": {
+      "completed": 180,
+      "solved": 180
+    }
+  }
+}
