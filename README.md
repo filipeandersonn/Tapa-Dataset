@@ -96,8 +96,6 @@ Colunas que não se aplicam ficam vazias.
 
 ### Como acrescentar o seu método
 
-**À mão:**
-
 1. Rode o seu método e também a `escolha_simples` (decidir sempre a primeira casa desconhecida, em ordem linha a linha), na mesma máquina e no mesmo motor. O mínimo são os 693 tabuleiros com `resolve_so_com_propagacao = False`; o ideal são os 833.
 2. Crie a pasta `resultados/<seu-nome>/` e grave um arquivo `<metodo>.csv` por método, com as colunas acima, o seu nome em `autor` e o seu motor em `motor_deterministico`. A forma mais fácil é copiar um dos arquivos de `resultados/filipe-silveira/` e trocar os valores.
 3. Rode `python ferramentas/comparar.py`, confira os avisos e envie um pull request com a sua pasta e o `comparacao/resumo.md` atualizado.
@@ -114,7 +112,7 @@ O `comparar.py` lê todos os arquivos de `resultados/` e trata como uma contribu
 | Autor | Método | Resolvidos (de 693) | Tempo somado* | Mediana* | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
 |---|---|---|---|---|---|---|---|---|---|
 | Filipe Silveira | llm_heavy | 693 | 3,3 min | 60 ms | 0,40× | 6,68× | 27,80× | 17,44× | 56 / 161 / 476 |
-| Filipe Silveira | hibrido | 692 | 2,4 min | 17 ms | 1,07× | 1,11× | 1,12× | 1,00× | 39 / 635 / 18 |
+| Filipe Silveira | hibrido | 692 | 2,3 min | 16 ms | 1,14× | 1,10× | 1,12× | 0,95× | 69 / 595 / 28 |
 | Filipe Silveira | escolha_simples | 691 | 224,6 min | 18 ms | 1,00× | 1,00× | 1,00× | 1,00× | 0 / 691 / 0 |
 | Filipe Silveira | llm_light | 689 | 1.066,9 min | 22 ms | 0,87× | 2,01× | 2,35× | 2,31× | 109 / 416 / 166 |
 
@@ -129,7 +127,7 @@ A Heavy resolveu o Bakpao 44×44 em 93.336,89 s. A rodada complementar acrescent
 | `escolha_simples` | Primeira casa desconhecida, em ordem linha a linha |
 | `llm_light` | Função gerada por LLM, sem sondagem: `6 * clue_pressure / (1 + clue_pressure) - two_by_two_pressure + 5 * component_bridge` |
 | `llm_heavy` | Função gerada por LLM, com sondagem (testa preto e branco em cada casa e mede impacto e contradições); a expressão está abaixo |
-| `hibrido` | Escolha simples por até 2 s; se não resolver, a `llm_heavy` recomeça do zero |
+| `hibrido` | Escolha simples por até 2 s; se não resolver, a `llm_light` recomeça do zero por até 0,5 s; se ainda não resolver, a `llm_heavy` recomeça do zero |
 
 ```
 100 * (board_area + 1) * (contradiction_black + contradiction_white)
@@ -142,10 +140,10 @@ A Heavy resolveu o Bakpao 44×44 em 93.336,89 s. A rodada complementar acrescent
 
 **Como foi medido:**
 - **Busca e motor:** busca em profundidade com o motor determinístico [`tapa_motor`](https://github.com/filipeandersonn/tapa-motor-deterministico), de Juan Ramón Belchior de França Silva.
-- **Tempo:** decorrido, num processo novo por resolução, com os quatro métodos de cada tabuleiro na mesma rodada. O processo ficou fixado nos núcleos de desempenho (Intel i7-12700H, Windows 11, Python 3.11).
+- **Tempo:** decorrido, num processo novo por resolução, com a escolha simples, a light e a heavy de cada tabuleiro na mesma rodada. O processo ficou fixado nos núcleos de desempenho (Intel i7-12700H, Windows 11, Python 3.11).
 - **Repetições:** mediana de 3 nos 414 tabuleiros de teste e nos 107 pequenos, e 1 nos demais.
-- **Limite:** 1 milhão de nós, sem tempo máximo. A exceção é o `tapa-bakpao-puz-44x44`, em que a heavy e o híbrido pararam em 600 s.
+- **Limite:** 1 milhão de nós, sem tempo máximo. A exceção é o `tapa-bakpao-puz-44x44`, em que a heavy parou em 600 s na rodada principal.
 - **Soluções:** todas conferem com o gabarito.
 - **Contagens:** `decisoes`, `contradicoes`, `profundidade_max` e `atribuicoes_propagadas` vêm de uma rodada de contagem à parte, conferida com os nós.
-- **Contagens do híbrido:** quando ele passou para a heavy, há só nós e backtracks; nos demais tabuleiros, a busca é a mesma da escolha simples.
+- **Híbrido:** medido numa rodada própria, com 3 repetições e a mediana por tabuleiro, nos 692 tabuleiros que exigem escolha. Fica de fora o `tapa-bakpao-puz-44x44`, em que ele não foi medido; ali ele chegaria à heavy depois de 2 s + 0,5 s. Há só nós e backtracks. A coluna `observacao` diz em que etapa a busca terminou (669 na escolha simples, 11 na light e 12 na heavy). Essa rodada foi cerca de 5% mais rápida que a dos outros métodos, o que pesa na aceleração e no custo por nó relativos.
 - **Memória:** não foi medida.

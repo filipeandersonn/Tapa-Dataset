@@ -13,7 +13,7 @@ Tempo somado e mediana por tabuleiro, nos tabuleiros que todos os métodos da co
 | Contribuição | Método | Resolvidos | U 1-30 | U 31-100 | U 101-200 | U 201+ | Tabuleiros comuns | Tempo somado | Mediana por tabuleiro |
 |---|---|---|---|---|---|---|---|---|---|
 | Filipe Silveira | llm_heavy | 693/693 | 193/193 | 426/426 | 56/56 | 18/18 | 689 | 3.3 min | 60 ms |
-| Filipe Silveira | hibrido | 692/693 | 193/193 | 426/426 | 56/56 | 17/18 | 689 | 2.4 min | 17 ms |
+| Filipe Silveira | hibrido | 692/693 | 193/193 | 426/426 | 56/56 | 17/18 | 689 | 2.3 min | 16 ms |
 | Filipe Silveira | escolha_simples | 691/693 | 193/193 | 426/426 | 56/56 | 16/18 | 689 | 224.6 min | 18 ms |
 | Filipe Silveira | llm_light | 689/693 | 193/193 | 426/426 | 56/56 | 14/18 | 689 | 1066.9 min | 22 ms |
 
@@ -24,6 +24,6 @@ Medidas que não dependem da máquina nem do motor, nos tabuleiros em que o mét
 | Contribuição | Método | Aceleração | Redução de nós | Redução de backtracks | Custo por nó | V / E / D |
 |---|---|---|---|---|---|---|
 | Filipe Silveira | llm_heavy | 0.40× | 6.68× | 27.80× | 17.44× | 56 / 161 / 476 |
-| Filipe Silveira | hibrido | 1.07× | 1.11× | 1.12× | 1.00× | 39 / 635 / 18 |
+| Filipe Silveira | hibrido | 1.14× | 1.10× | 1.12× | 0.95× | 69 / 595 / 28 |
 | Filipe Silveira | escolha_simples | 1.00× | 1.00× | 1.00× | 1.00× | 0 / 691 / 0 |
 | Filipe Silveira | llm_light | 0.87× | 2.01× | 2.35× | 2.31× | 109 / 416 / 166 |
